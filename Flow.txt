@@ -1,0 +1,138 @@
+┌──────────────────────────────────────────────────────────────┐
+│                     USER INPUT (Frontend)                     │
+└──────────────────────────────────────────────────────────────┘
+ Ingredients → ["carrots", "tomato"]
+ Mood → "sad"
+ Temperature → 12.3°C
+ Disliked ingredients → ["onion"]
+ Diet → "vegetarian"
+ User ID → "1"
+
+                        │
+                        ▼
+
+┌──────────────────────────────────────────────────────────────┐
+│            BACKEND: recommendation_engine.py                  │
+└──────────────────────────────────────────────────────────────┘
+
+ STEP 1 — Load all candidate recipes
+   • filter disliked ingredients  
+   • filter diet  
+   • filter missing ingredients  
+   • prepare for scoring
+
+                        │
+                        ▼
+
+┌──────────────────────────────────────────────────────────────┐
+│          STEP 2 — USER PREFERENCE MODEL (ML SCORE)           │
+│                 preference_model.py (Naive Bayes)            │
+└──────────────────────────────────────────────────────────────┘
+
+ Input:
+   • recipe.ingredients_str (TF–IDF)
+   • nutrition (scaled)
+   • trained NB model from user_history.csv
+
+ Process:
+   TF–IDF → Sparse Nutrition Features → BernoulliNB → prob_like
+
+ Output:
+   prob_like  ∈ [0..1]
+
+ Example:
+   Recipe A → 0.82  
+   Recipe B → 0.41  
+   Recipe C → 0.05
+
+                        │
+                        ▼
+
+┌──────────────────────────────────────────────────────────────┐
+│              STEP 3 — CONTEXT FUZZY SCORING                  │
+│                       fuzzy_context.py                       │
+└──────────────────────────────────────────────────────────────┘
+
+ INPUT:
+   mood="sad"
+   temp=12.3°C
+
+ PROCESS:
+   Mood fuzzy:
+     sad → {sad:1, neutral:0, happy:0} → mood_score=0.0
+
+   Temperature fuzzy:
+     12.3°C → moderate=0.2 → weather_score ≈ 0.2
+
+   Combined:
+     context_score = 0.6*mood + 0.4*weather
+                   = 0.6*0 + 0.4*0.2
+                   = 0.08
+
+ OUTPUT:
+   {
+     "mood_score": 0.0,
+     "weather_score": 0.2,
+     "context_score": 0.08
+   }
+
+                        │
+                        ▼
+
+┌──────────────────────────────────────────────────────────────┐
+│              STEP 4 — UTILITY ENGINE (WEIGHTING)             │
+│                   utility_agent.py                            │
+└──────────────────────────────────────────────────────────────┘
+
+ For each recipe:
+   final_score =
+      0.5 * prob_like
+    + 0.3 * ingredient_match_score
+    + 0.2 * context_score
+
+ Example:
+   Recipe A:
+     0.5 * 0.82
+   + 0.3 * 0.70
+   + 0.2 * 0.08
+   = 0.598
+
+                        │
+                        ▼
+
+┌──────────────────────────────────────────────────────────────┐
+│         STEP 5 — SORT RECIPES BY FINAL SCORE (Descending)    │
+└──────────────────────────────────────────────────────────────┘
+
+ Example:
+   1. Recipe A (0.598)
+   2. Recipe B (0.430)
+   3. Recipe C (0.120)
+
+                        │
+                        ▼
+
+┌──────────────────────────────────────────────────────────────┐
+│                    STEP 6 — RETURN TOP K                     │
+└──────────────────────────────────────────────────────────────┘
+
+ Response JSON:
+ [
+   { name: "Home Fried Potatoes", final_score: 0.598 },
+   { name: "Carrot Soup",         final_score: 0.430 }
+ ]
+
+---
+
+# Short Summary of Each Component
+
+| File | Purpose |
+|------|---------|
+| **fuzzy_context.py** | Converts mood + temperature into fuzzy context score |
+| **preference_model.py** | ML model (Naive Bayes) predicting *probability user will like recipe* |
+| **recommendation_engine.py** | Main engine that merges ML + context + ingredient score |
+| **utility_agent.py** | Applies weights: 0.5 ML + 0.3 ingredient match + 0.2 context |
+| **recipe_engine.py** | Responsible for selecting + preparing recipe features |
+| **model_generation.py** | Loads recipes dataset + builds models |
+| **user_history.json** | Stores feedback used later for preference training |
+---

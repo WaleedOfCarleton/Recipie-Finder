@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Recipe AI Chat</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="logo"> Recipe Finder</div>
+        <ul>
+            <li><a href="index.html">Chat</a></li>
+            <li><a href="history.html">History</a></li>
+            <li><a href="about.html">About</a></li>
+        </ul>
+    </nav>
+
+    <div class="chat-container">
+        <div id="chat-box"></div>
+
+        <!-- Input section -->
+        <form id="chat-form" class="input-section" onsubmit="return false;">
+            <input id="user-input" type="text" placeholder="Type here..." autocomplete="off">
+            <button id="send-btn" type="button">Send</button>
+        </form>
+
+        <!-- MOOD BUTTONS -->
+        <div id="mood-buttons" class="hidden mood-container">
+
+            <h3>How Are You Feeling:</h3>
+
+            <div class="mood-group">
+                <h4>Sad Moods</h4>
+                <button type="button" class="mood-btn" data-mood="sad">Sad</button>
+                <button type="button" class="mood-btn" data-mood="upset">Upset</button>
+                <button type="button" class="mood-btn" data-mood="unhappy">Unhappy</button>
+                <button type="button" class="mood-btn" data-mood="down">Down</button>
+                <button type="button" class="mood-btn" data-mood="bad">Bad</button>
+            </div>
+
+            <div class="mood-group">
+                <h4>Neutral Moods</h4>
+                <button type="button" class="mood-btn" data-mood="neutral">Neutral</button>
+                <button type="button" class="mood-btn" data-mood="okay">Okay</button>
+                <button type="button" class="mood-btn" data-mood="meh">Meh</button>
+                <button type="button" class="mood-btn" data-mood="fine">Fine</button>
+            </div>
+
+            <div class="mood-group">
+                <h4>Happy Moods</h4>
+                <button type="button" class="mood-btn" data-mood="happy">Happy</button>
+                <button type="button" class="mood-btn" data-mood="good">Good</button>
+                <button type="button" class="mood-btn" data-mood="excited">Excited</button>
+                <button type="button" class="mood-btn" data-mood="cheerful">Cheerful</button>
+                <button type="button" class="mood-btn" data-mood="energetic">Energetic</button>
+            </div>
+
+        </div>
+    </div>
+    <script src="history.js"></script>
+    <script src="chat.js"></script>
+</body>
+</html>
